@@ -119,20 +119,20 @@
   };
 
   var POPULAR_CITIES = [
-    "Mumbai",
-    "Delhi",
-    "Bengaluru",
-    "Hyderabad",
-    "Chennai",
-    "Kolkata",
-    "Dubai",
-    "London",
-    "New York",
-    "Tokyo",
-    "Singapore",
-    "Paris",
-    "Sydney",
-    "Toronto",
+    { name: "Mumbai", emoji: "🛕" },
+    { name: "Delhi", emoji: "🏛️" },
+    { name: "Bengaluru", emoji: "💻" },
+    { name: "Hyderabad", emoji: "🕌" },
+    { name: "Chennai", emoji: "🚂" },
+    { name: "Kolkata", emoji: "🐅" },
+    { name: "Dubai", emoji: "🏜️" },
+    { name: "London", emoji: "🎡" },
+    { name: "New York", emoji: "🗽" },
+    { name: "Tokyo", emoji: "🗼" },
+    { name: "Singapore", emoji: "🦁" },
+    { name: "Paris", emoji: "🥐" },
+    { name: "Sydney", emoji: "🎭" },
+    { name: "Toronto", emoji: "🍁" },
   ];
 
   /* -------------------------------- Elements ---------------------------- */
@@ -198,8 +198,8 @@
     el.searchBtn.classList.toggle("is-loading", isLoading);
     el.searchBtn.disabled = isLoading;
     if (isLoading) setHidden(el.errorPanel, true);
-    document.querySelectorAll(".chip").forEach(function (chip) {
-      chip.classList.toggle("is-loading", isLoading && chip.dataset.city === state.pendingQuery);
+    document.querySelectorAll(".city-tile").forEach(function (tile) {
+      tile.classList.toggle("is-loading", isLoading && tile.dataset.city === state.pendingQuery);
     });
   }
 
@@ -406,14 +406,26 @@
     POPULAR_CITIES.forEach(function (city) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "chip";
-      btn.dataset.city = city;
-      btn.textContent = city;
+      btn.className = "city-tile";
+      btn.dataset.city = city.name;
       btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "Show live weather for " + city.name);
+
+      var emoji = document.createElement("span");
+      emoji.className = "city-emoji";
+      emoji.setAttribute("aria-hidden", "true");
+      emoji.textContent = city.emoji;
+
+      var label = document.createElement("span");
+      label.className = "city-name";
+      label.textContent = city.name;
+
+      btn.appendChild(emoji);
+      btn.appendChild(label);
       btn.addEventListener("click", function () {
         showFieldError("");
-        el.input.value = city;
-        loadWeather(city, { source: "popular" });
+        el.input.value = city.name;
+        loadWeather(city.name, { source: "popular" });
       });
       frag.appendChild(btn);
     });
@@ -421,10 +433,10 @@
   }
 
   function syncActiveChip() {
-    document.querySelectorAll(".chip").forEach(function (chip) {
-      var active = state.activeQuery && chip.dataset.city.toLowerCase() === state.activeQuery.toLowerCase();
-      chip.classList.toggle("is-active", !!active);
-      chip.setAttribute("aria-pressed", String(!!active));
+    document.querySelectorAll(".city-tile").forEach(function (tile) {
+      var active = state.activeQuery && tile.dataset.city.toLowerCase() === state.activeQuery.toLowerCase();
+      tile.classList.toggle("is-active", !!active);
+      tile.setAttribute("aria-pressed", String(!!active));
     });
   }
 
